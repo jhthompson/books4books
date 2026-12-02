@@ -16,6 +16,7 @@ from pathlib import Path
 import dj_database_url
 import sentry_sdk
 from dotenv import load_dotenv
+from sentry_sdk.integrations.django import DjangoIntegration
 
 # Load environment variables from .env file
 load_dotenv()
@@ -27,7 +28,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 if os.getenv("SENTRY_DSN"):
     sentry_sdk.init(
         dsn=os.getenv("SENTRY_DSN"),
-        send_default_pii=True,
+        integrations=[DjangoIntegration()],
+        traces_sample_rate=0.1,
+        profile_session_sample_rate=0.1,
+        profile_lifecycle="trace",
     )
 
 # Quick-start development settings - unsuitable for production
