@@ -121,14 +121,20 @@ class BookListingSelectionForm(forms.Form):
         community = kwargs.pop("community", None)
         required = kwargs.pop("required", True)
         super().__init__(*args, **kwargs)
-        self.fields["book_listings"].required = required
+        field = self.fields["book_listings"]
+        field.required = required
         if owner and community:
-            self.fields["book_listings"].queryset = BookListing.objects.filter(
+            field.queryset = BookListing.objects.filter(
                 owner=owner,
                 status=BookListing.Status.AVAILABLE,
                 communities=community,
             )
-            self.fields["book_listings"].label = f"{owner.username}'s books"
+            field.label = f"{owner.username}'s books"
+            if not required and not field.queryset.exists():
+                field.help_text = (
+                    "You don't have any books available to offer in this community. "
+                    "You can still propose the swap without offering a book."
+                )
 
 
 class ListingCommunitiesForm(forms.Form):

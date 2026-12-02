@@ -85,6 +85,12 @@ class BookSwapTests(TransactionTestCase):
             + f"?proposed_to={receiver.id}"
             + f"&requested_book_listing_ids={requested_listing.id}"
         )
+        self.assertContains(
+            client.get(url),
+            "You don't have any books available to offer in this community. "
+            "You can still propose the swap without offering a book.",
+            count=1,
+        )
         response = client.post(
             url,
             {
