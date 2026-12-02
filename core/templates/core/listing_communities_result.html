@@ -1,0 +1,10 @@
+<div id="listing-communities-result">
+    {% if form.errors %}
+        <p>Could not save. Reload the listing to refresh the available communities.</p>
+        {% for error in form.communities.errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    {% else %}
+        Last saved at {% now "g:i:s A" %}.
+    {% endif %}
+</div>

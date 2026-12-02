@@ -4,7 +4,7 @@ from allauth.account.models import EmailAddress
 
 from django.contrib.auth.models import User
 from django.core.management import call_command
-from django.test import Client, TransactionTestCase, override_settings
+from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
 from core.models import (
@@ -123,6 +123,65 @@ class BookSwapTests(TransactionTestCase):
             '<figcaption class="swap-books__title">Requested book</figcaption>',
             html=True,
         )
+
+
+class ListingCommunitiesTests(TestCase):
+    def setUp(self):
+        owner = User.objects.create_user(username="owner")
+        self.community = Community.objects.create(name="Joined", created_by=owner)
+        CommunityMembership.objects.create(user=owner, community=self.community)
+        self.listing = BookListing.objects.create(
+            title="Shared book",
+            authors="Author",
+            cover="cover.jpg",
+            owner=owner,
+            status=BookListing.Status.AVAILABLE,
+        )
+        self.url = reverse("listing", args=[self.listing.id])
+        self.client = Client(enforce_csrf_checks=True)
+        self.client.force_login(owner)
+        self.client.get(self.url)
+        self.csrf = {"csrfmiddlewaretoken": self.client.cookies["csrftoken"].value}
+
+    def test_autosave_can_select_and_clear_communities(self):
+        response = self.client.post(
+            self.url,
+            {**self.csrf, "communities": [self.community.id]},
+            HTTP_HX_REQUEST="true",
+        )
+        self.assertContains(response, "Last saved at")
+        self.assertNotContains(response, "<form")
+        self.assertEqual(list(self.listing.communities.all()), [self.community])
+
+        response = self.client.post(self.url, self.csrf, HTTP_HX_REQUEST="true")
+        self.assertContains(response, "Last saved at")
+        self.assertFalse(self.listing.communities.exists())
+
+    def test_invalid_autosave_preserves_existing_selection(self):
+        self.listing.communities.add(self.community)
+        other = Community.objects.create(
+            name="Not joined", created_by=self.listing.owner
+        )
+        response = self.client.post(
+            self.url, {**self.csrf, "communities": [other.id]}, HTTP_HX_REQUEST="true"
+        )
+        self.assertContains(response, "Could not save")
+        self.assertContains(response, "Select a valid choice")
+        self.assertEqual(list(self.listing.communities.all()), [self.community])
+
+    def test_manual_update_redirects_and_saves(self):
+        response = self.client.post(
+            self.url, {**self.csrf, "communities": [self.community.id]}
+        )
+        self.assertRedirects(response, self.url)
+        self.assertEqual(list(self.listing.communities.all()), [self.community])
+
+    def test_autosave_requires_csrf_token(self):
+        response = self.client.post(
+            self.url, {"communities": [self.community.id]}, HTTP_HX_REQUEST="true"
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(self.listing.communities.exists())
 
 
 class CommunityMembershipTests(TransactionTestCase):
