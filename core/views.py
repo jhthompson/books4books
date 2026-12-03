@@ -481,17 +481,11 @@ def listing(request: HttpRequest, id: int):
         return redirect("listings")
 
     if request.method == "POST":
-        is_htmx = request.headers.get("HX-Request") == "true"
         form = ListingCommunitiesForm(request.POST, user=request.user)
         if form.is_valid():
             listing.communities.set(form.cleaned_data["communities"])
-            if not is_htmx:
-                messages.success(request, "Listing communities updated.")
-                return redirect("listing", id=listing.id)
-        if is_htmx:
-            return render(
-                request, "core/listing_communities_result.html", {"form": form}
-            )
+            messages.success(request, "Listing communities updated.")
+            return redirect("listing", id=listing.id)
     else:
         form = ListingCommunitiesForm(
             user=request.user,

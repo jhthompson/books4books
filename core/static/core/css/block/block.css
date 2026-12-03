@@ -39,19 +39,6 @@
     }
 }
 
-.listing-communities-feedback {
-    min-block-size: 1lh;
-    font-size: 0.875rem;
-}
-
-#listing-communities-status:is(.htmx-request, .htmx-swapping) {
-    display: none;
-
-    & + #listing-communities-saving {
-        display: inline;
-    }
-}
-
 .listing-container {
     display: flex;
     gap: var(--s0);

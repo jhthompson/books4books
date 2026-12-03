@@ -149,29 +149,20 @@ class ListingCommunitiesTests(TestCase):
         self.client.get(self.url)
         self.csrf = {"csrfmiddlewaretoken": self.client.cookies["csrftoken"].value}
 
-    def test_autosave_can_select_and_clear_communities(self):
-        response = self.client.post(
-            self.url,
-            {**self.csrf, "communities": [self.community.id]},
-            HTTP_HX_REQUEST="true",
-        )
-        self.assertContains(response, "Last saved at")
-        self.assertNotContains(response, "<form")
-        self.assertEqual(list(self.listing.communities.all()), [self.community])
-
-        response = self.client.post(self.url, self.csrf, HTTP_HX_REQUEST="true")
-        self.assertContains(response, "Last saved at")
+    def test_update_can_clear_communities(self):
+        self.listing.communities.add(self.community)
+        response = self.client.post(self.url, self.csrf)
+        self.assertRedirects(response, self.url)
         self.assertFalse(self.listing.communities.exists())
 
-    def test_invalid_autosave_preserves_existing_selection(self):
+    def test_invalid_update_preserves_existing_selection(self):
         self.listing.communities.add(self.community)
         other = Community.objects.create(
             name="Not joined", created_by=self.listing.owner
         )
         response = self.client.post(
-            self.url, {**self.csrf, "communities": [other.id]}, HTTP_HX_REQUEST="true"
+            self.url, {**self.csrf, "communities": [other.id]}
         )
-        self.assertContains(response, "Could not save")
         self.assertContains(response, "Select a valid choice")
         self.assertEqual(list(self.listing.communities.all()), [self.community])
 
@@ -182,10 +173,8 @@ class ListingCommunitiesTests(TestCase):
         self.assertRedirects(response, self.url)
         self.assertEqual(list(self.listing.communities.all()), [self.community])
 
-    def test_autosave_requires_csrf_token(self):
-        response = self.client.post(
-            self.url, {"communities": [self.community.id]}, HTTP_HX_REQUEST="true"
-        )
+    def test_update_requires_csrf_token(self):
+        response = self.client.post(self.url, {"communities": [self.community.id]})
         self.assertEqual(response.status_code, 403)
         self.assertFalse(self.listing.communities.exists())
 
