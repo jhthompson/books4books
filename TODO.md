@@ -38,3 +38,9 @@
   - [ ] Community permissions, just 2 to start with (maybe UNLISTED in future)
     - PUBLIC
     - PRIVATE
+
+- [ ] Nice home page with explainer/FAQs?
+1. Join a community
+2. List your books
+3. Propose swaps
+4. Enjoy your new read!
