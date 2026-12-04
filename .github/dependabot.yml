@@ -8,3 +8,7 @@ updates:
     ignore:
       - dependency-name: "django"
         versions: [">=6.0"]
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
