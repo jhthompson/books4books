@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["djade==1.10.0", "django-debug-toolbar==9.0.0", "ruff==0.17.6"]
+dev = ["djade==1.10.0", "django-debug-toolbar==9.0.0", "ruff==0.17.7"]
 
 [tool.ruff]
 extend-exclude = ["**/migrations/*.py"]
